@@ -42,17 +42,17 @@ export default function HomePage() {
   const [pencilImage, setPencilImage] = useState<string>('')
   const [artworkImage, setArtworkImage] = useState<string>('')
 
-  const handleLoadSamplePencils = () => {
+  const handleLoadSamplePencils = (imageFile: string = 'pencils.jpg') => {
     // Simulate loading a pencil collection
     setUserPencils(PRISMACOLOR_COLORS.slice(0, 12)) // Load first 12 as "detected"
-    setPencilImage('/samples/pencils-collection.jpg') // Will need to add this image
+    setPencilImage(`/samples/${imageFile}`)
     setStage('pencils-loaded')
   }
 
-  const handleLoadSampleArtwork = () => {
+  const handleLoadSampleArtwork = (imageFile: string = 'line_drawing.jpg') => {
     // Simulate analyzing artwork
     setMatches(MOCK_MATCHES)
-    setArtworkImage('/samples/artwork-landscape.jpg') // Will need to add this image
+    setArtworkImage(`/samples/${imageFile}`)
     setStage('artwork-analyzed')
   }
 
@@ -95,18 +95,29 @@ export default function HomePage() {
 
               <div className="flex items-center gap-3">
                 <div className="flex-1 border-t border-gray-300"></div>
-                <span className="text-sm text-gray-500">OR TRY A SAMPLE</span>
+                <span className="text-sm text-gray-500">OR TRY SAMPLES</span>
                 <div className="flex-1 border-t border-gray-300"></div>
               </div>
 
-              <Button
-                onClick={handleLoadSamplePencils}
-                variant="outline"
-                className="w-full"
-                disabled={stage !== 'idle'}
-              >
-                📦 Load Sample Pencil Collection
-              </Button>
+              <div className="grid grid-cols-1 gap-2">
+                <Button
+                  onClick={() => handleLoadSamplePencils('pencils.jpg')}
+                  variant="outline"
+                  className="w-full"
+                  disabled={stage !== 'idle'}
+                >
+                  🖍️ Pencil Collection #1
+                </Button>
+                <Button
+                  onClick={() => handleLoadSamplePencils('pencils-small.jpg')}
+                  variant="outline"
+                  size="sm"
+                  className="w-full text-xs"
+                  disabled={stage !== 'idle'}
+                >
+                  📦 Alternative Collection
+                </Button>
+              </div>
 
               {stage !== 'idle' && (
                 <>
@@ -157,13 +168,28 @@ export default function HomePage() {
                   </div>
                 )}
 
-                <Button
-                  onClick={handleLoadSampleArtwork}
-                  variant="outline"
-                  className="w-full"
-                >
-                  🖼️ {artworkImage ? 'Analyze This Artwork' : 'Try Sample Artwork'}
-                </Button>
+                <div className="flex items-center gap-3 my-2">
+                  <div className="flex-1 border-t border-gray-300"></div>
+                  <span className="text-sm text-gray-500">SAMPLE OPTIONS</span>
+                  <div className="flex-1 border-t border-gray-300"></div>
+                </div>
+
+                <div className="grid grid-cols-1 gap-2">
+                  <Button
+                    onClick={() => handleLoadSampleArtwork('line_drawing.jpg')}
+                    variant="outline"
+                    className="w-full"
+                  >
+                    ✏️ Line Drawing (Uncolored)
+                  </Button>
+                  <Button
+                    onClick={() => handleLoadSampleArtwork('finished_example.jpg')}
+                    variant="outline"
+                    className="w-full"
+                  >
+                    🎨 Finished Example (Colored)
+                  </Button>
+                </div>
               </div>
             </Card>
           )}
