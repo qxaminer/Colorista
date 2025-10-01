@@ -39,16 +39,20 @@ export default function HomePage() {
   const [stage, setStage] = useState<'idle' | 'pencils-loaded' | 'artwork-analyzed'>('idle')
   const [userPencils, setUserPencils] = useState<typeof PRISMACOLOR_COLORS>([])
   const [matches, setMatches] = useState(MOCK_MATCHES)
+  const [pencilImage, setPencilImage] = useState<string>('')
+  const [artworkImage, setArtworkImage] = useState<string>('')
 
   const handleLoadSamplePencils = () => {
     // Simulate loading a pencil collection
     setUserPencils(PRISMACOLOR_COLORS.slice(0, 12)) // Load first 12 as "detected"
+    setPencilImage('/samples/pencils-collection.jpg') // Will need to add this image
     setStage('pencils-loaded')
   }
 
   const handleLoadSampleArtwork = () => {
     // Simulate analyzing artwork
     setMatches(MOCK_MATCHES)
+    setArtworkImage('/samples/artwork-landscape.jpg') // Will need to add this image
     setStage('artwork-analyzed')
   }
 
@@ -105,11 +109,22 @@ export default function HomePage() {
               </Button>
 
               {stage !== 'idle' && (
-                <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
-                  <p className="text-green-800 font-medium">
-                    ✓ Found {userPencils.length} pencils in your collection!
-                  </p>
-                </div>
+                <>
+                  {pencilImage && (
+                    <div className="rounded-lg overflow-hidden border-2 border-green-200 mb-3">
+                      <img 
+                        src={pencilImage} 
+                        alt="Your pencil collection" 
+                        className="w-full h-48 object-cover"
+                      />
+                    </div>
+                  )}
+                  <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
+                    <p className="text-green-800 font-medium">
+                      ✓ Found {userPencils.length} pencils in your collection!
+                    </p>
+                  </div>
+                </>
               )}
             </div>
           </Card>
@@ -127,17 +142,27 @@ export default function HomePage() {
               </div>
 
               <div className="space-y-3">
-                <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-purple-400 transition-colors cursor-pointer">
-                  <p className="text-gray-500 mb-2">🎨 Drag & Drop Artwork Here</p>
-                  <p className="text-sm text-gray-400">or click to browse</p>
-                </div>
+                {artworkImage ? (
+                  <div className="rounded-lg overflow-hidden border-2 border-purple-200">
+                    <img 
+                      src={artworkImage} 
+                      alt="Your artwork" 
+                      className="w-full h-64 object-cover"
+                    />
+                  </div>
+                ) : (
+                  <div className="border-2 border-dashed border-gray-300 rounded-xl p-8 text-center hover:border-purple-400 transition-colors cursor-pointer">
+                    <p className="text-gray-500 mb-2">🎨 Drag & Drop Artwork Here</p>
+                    <p className="text-sm text-gray-400">or click to browse</p>
+                  </div>
+                )}
 
                 <Button
                   onClick={handleLoadSampleArtwork}
                   variant="outline"
                   className="w-full"
                 >
-                  🖼️ Try Sample Artwork
+                  🖼️ {artworkImage ? 'Analyze This Artwork' : 'Try Sample Artwork'}
                 </Button>
               </div>
             </Card>
