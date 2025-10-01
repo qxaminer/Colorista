@@ -1,30 +1,29 @@
-# Colorista - Art Color Matching App
+# Huey Color Matcher
 
-A mobile-first Progressive Web App for matching and analyzing art colors. Built with Next.js 14, TypeScript, Tailwind CSS, and modern web technologies.
+A demo application that matches artwork colors to your personal Prismacolor pencil collection. Built with Next.js 14, TypeScript, Tailwind CSS, and p5.js for interactive color wheel visualization.
+
+> **Note**: This is the `huey-color-matcher` demo branch. For the full Colorista PWA, see the `main` branch.
 
 ## 🎨 Features
 
-### Core Functionality
-- **Camera Integration**: Capture photos directly in the app with front/back camera switching
-- **Color Analysis**: Extract dominant colors from images using advanced algorithms
-- **Color Picker**: Interactive color picker with hex, RGB, and HSL support
-- **Palette Generation**: Automatically generate harmonious color palettes
-- **Project Management**: Save, organize, and manage your color projects
-- **Offline Support**: Full offline functionality with IndexedDB storage
+### Two-Step Workflow
+1. **Upload Pencil Collection**: Take a photo of your Prismacolor pencils to build your personal color database
+2. **Match Artwork**: Upload artwork and see which pencils from YOUR collection best match the colors
 
-### Progressive Web App
-- **Mobile-First Design**: Optimized for phones and tablets
-- **PWA Features**: Install to home screen, works offline, push notifications
-- **Touch-Optimized**: Gesture support and touch-friendly interface
-- **Dark/Light Mode**: System-aware theme switching
-- **Safe Areas**: iOS notch and safe area support
+### Demo Highlights
+- **p5.js Color Wheel**: Interactive 360° visualization with rotating needle pointing to dominant hue
+- **Smart Matching**: Top 3 pencil matches with percentage scores
+- **Visual Feedback**: Beautiful color swatches showing pencil colors, names, and numbers
+- **Sample Data**: Pre-loaded examples for quick demonstration
+- **Purple Gradient UI**: Modern, presentation-ready design
 
 ### Technical Features
-- **Modern Stack**: Next.js 14 with App Router, TypeScript, Tailwind CSS
-- **Offline Storage**: IndexedDB with Dexie.js for complex data management
-- **Image Processing**: Client-side image compression and analysis
-- **Service Worker**: Automatic caching and offline functionality
-- **Responsive Design**: Breakpoints optimized for all devices
+- **Next.js 14**: Modern React framework with App Router
+- **TypeScript**: Type-safe development
+- **p5.js**: Creative coding library for color wheel visualization
+- **Tailwind CSS**: Utility-first styling with custom gradients
+- **Responsive Design**: Works on desktop and mobile
+- **Mock Data**: Pre-configured for reliable demos
 
 ## 🚀 Getting Started
 
