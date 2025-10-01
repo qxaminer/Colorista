@@ -176,3 +176,4 @@ export function CameraCapture({ onClose }: CameraCaptureProps) {
     </div>
   )
 }
+

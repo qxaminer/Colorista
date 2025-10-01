@@ -139,3 +139,4 @@ export function compressImage(file: File, quality: number = 0.8, maxWidth: numbe
     img.src = URL.createObjectURL(file)
   }) as Promise<Blob>
 }
+

@@ -308,3 +308,4 @@ export class ColoristaDB extends Dexie {
 
 // Export singleton instance
 export const db = new ColoristaDB()
+

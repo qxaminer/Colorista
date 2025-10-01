@@ -90,3 +90,4 @@ export interface SyncStatus {
   syncInProgress: boolean
   errors: string[]
 }
+

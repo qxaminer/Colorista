@@ -237,3 +237,4 @@ This project is open source and available under the MIT License.
 ---
 
 Built with ❤️ using modern web technologies for the best mobile experience.
+

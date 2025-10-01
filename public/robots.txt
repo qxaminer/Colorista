@@ -3,3 +3,4 @@ Allow: /
 
 # Sitemap (update with your actual domain)
 Sitemap: https://yourapp.com/sitemap.xml
+
