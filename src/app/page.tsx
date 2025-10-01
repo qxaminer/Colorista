@@ -42,14 +42,14 @@ export default function HomePage() {
   const [pencilImage, setPencilImage] = useState<string>('')
   const [artworkImage, setArtworkImage] = useState<string>('')
 
-  const handleLoadSamplePencils = (imageFile: string = 'pencils.jpg') => {
+  const handleLoadSamplePencils = (imageFile: string = 'line_drawing.jpg') => {
     // Simulate loading a pencil collection
     setUserPencils(PRISMACOLOR_COLORS.slice(0, 12)) // Load first 12 as "detected"
     setPencilImage(`/samples/${imageFile}`)
     setStage('pencils-loaded')
   }
 
-  const handleLoadSampleArtwork = (imageFile: string = 'finished_example.jpg') => {
+  const handleLoadSampleArtwork = (imageFile: string = 'cave.jpg') => {
     // Load artwork image first, analysis happens when user clicks button
     setArtworkImage(`/samples/${imageFile}`)
     setStage('pencils-loaded') // Stay in loaded state, not analyzed yet
@@ -99,7 +99,7 @@ export default function HomePage() {
               </div>
 
               <Button
-                onClick={() => handleLoadSamplePencils('pencils.jpg')}
+                onClick={() => handleLoadSamplePencils('line_drawing.jpg')}
                 variant="outline"
                 className="w-full"
                 disabled={stage !== 'idle'}
@@ -168,11 +168,11 @@ export default function HomePage() {
                     </div>
 
                     <Button
-                      onClick={() => handleLoadSampleArtwork('finished_example.jpg')}
+                      onClick={() => handleLoadSampleArtwork('cave.jpg')}
                       variant="outline"
                       className="w-full"
                     >
-                      🖼️ Load Sample Artwork (Colored)
+                      🖼️ Load Sample Artwork
                     </Button>
                   </>
                 )}
