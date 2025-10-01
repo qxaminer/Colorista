@@ -49,11 +49,10 @@ export default function HomePage() {
     setStage('pencils-loaded')
   }
 
-  const handleLoadSampleArtwork = (imageFile: string = 'line_drawing.jpg') => {
-    // Simulate analyzing artwork
-    setMatches(MOCK_MATCHES)
+  const handleLoadSampleArtwork = (imageFile: string = 'finished_example.jpg') => {
+    // Load artwork image first, analysis happens when user clicks button
     setArtworkImage(`/samples/${imageFile}`)
-    setStage('artwork-analyzed')
+    setStage('pencils-loaded') // Stay in loaded state, not analyzed yet
   }
 
   return (
@@ -95,44 +94,36 @@ export default function HomePage() {
 
               <div className="flex items-center gap-3">
                 <div className="flex-1 border-t border-gray-300"></div>
-                <span className="text-sm text-gray-500">OR TRY SAMPLES</span>
+                <span className="text-sm text-gray-500">OR USE SAMPLE</span>
                 <div className="flex-1 border-t border-gray-300"></div>
               </div>
 
-              <div className="grid grid-cols-1 gap-2">
-                <Button
-                  onClick={() => handleLoadSamplePencils('pencils.jpg')}
-                  variant="outline"
-                  className="w-full"
-                  disabled={stage !== 'idle'}
-                >
-                  🖍️ Pencil Collection #1
-                </Button>
-                <Button
-                  onClick={() => handleLoadSamplePencils('pencils-small.jpg')}
-                  variant="outline"
-                  size="sm"
-                  className="w-full text-xs"
-                  disabled={stage !== 'idle'}
-                >
-                  📦 Alternative Collection
-                </Button>
-              </div>
+              <Button
+                onClick={() => handleLoadSamplePencils('pencils.jpg')}
+                variant="outline"
+                className="w-full"
+                disabled={stage !== 'idle'}
+              >
+                📦 Load Sample Pencil Collection
+              </Button>
 
               {stage !== 'idle' && (
                 <>
                   {pencilImage && (
-                    <div className="rounded-lg overflow-hidden border-2 border-green-200 mb-3">
+                    <div className="rounded-lg overflow-hidden border-2 border-green-200 mb-3 bg-white">
                       <img 
                         src={pencilImage} 
                         alt="Your pencil collection" 
-                        className="w-full h-48 object-cover"
+                        className="w-full h-auto object-contain max-h-96"
                       />
                     </div>
                   )}
                   <div className="bg-green-50 border border-green-200 rounded-lg p-4 text-center">
                     <p className="text-green-800 font-medium">
-                      ✓ Found {userPencils.length} pencils in your collection!
+                      ✓ Detected {userPencils.length} Prismacolor pencils in your collection!
+                    </p>
+                    <p className="text-xs text-green-700 mt-1">
+                      Now upload artwork to find matches from these pencils
                     </p>
                   </div>
                 </>
@@ -154,11 +145,11 @@ export default function HomePage() {
 
               <div className="space-y-3">
                 {artworkImage ? (
-                  <div className="rounded-lg overflow-hidden border-2 border-purple-200">
+                  <div className="rounded-lg overflow-hidden border-2 border-purple-300 bg-white">
                     <img 
                       src={artworkImage} 
                       alt="Your artwork" 
-                      className="w-full h-64 object-cover"
+                      className="w-full h-auto object-contain max-h-96"
                     />
                   </div>
                 ) : (
@@ -168,28 +159,36 @@ export default function HomePage() {
                   </div>
                 )}
 
-                <div className="flex items-center gap-3 my-2">
-                  <div className="flex-1 border-t border-gray-300"></div>
-                  <span className="text-sm text-gray-500">SAMPLE OPTIONS</span>
-                  <div className="flex-1 border-t border-gray-300"></div>
-                </div>
+                {!artworkImage && (
+                  <>
+                    <div className="flex items-center gap-3">
+                      <div className="flex-1 border-t border-gray-300"></div>
+                      <span className="text-sm text-gray-500">OR USE SAMPLE</span>
+                      <div className="flex-1 border-t border-gray-300"></div>
+                    </div>
 
-                <div className="grid grid-cols-1 gap-2">
+                    <Button
+                      onClick={() => handleLoadSampleArtwork('finished_example.jpg')}
+                      variant="outline"
+                      className="w-full"
+                    >
+                      🖼️ Load Sample Artwork (Colored)
+                    </Button>
+                  </>
+                )}
+
+                {artworkImage && stage !== 'artwork-analyzed' && (
                   <Button
-                    onClick={() => handleLoadSampleArtwork('line_drawing.jpg')}
-                    variant="outline"
-                    className="w-full"
+                    onClick={() => {
+                      setMatches(MOCK_MATCHES)
+                      setStage('artwork-analyzed')
+                    }}
+                    className="w-full bg-purple-600 hover:bg-purple-700"
+                    size="lg"
                   >
-                    ✏️ Line Drawing (Uncolored)
+                    ✨ Analyze Colors & Find Matches
                   </Button>
-                  <Button
-                    onClick={() => handleLoadSampleArtwork('finished_example.jpg')}
-                    variant="outline"
-                    className="w-full"
-                  >
-                    🎨 Finished Example (Colored)
-                  </Button>
-                </div>
+                )}
               </div>
             </Card>
           )}
