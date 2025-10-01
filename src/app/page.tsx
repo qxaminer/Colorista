@@ -196,62 +196,122 @@ export default function HomePage() {
 
           {/* Color Wheel and Results */}
           {stage === 'artwork-analyzed' && (
-            <Card className="p-6 bg-white/95 backdrop-blur">
-              <h2 className="text-xl font-semibold text-gray-900 mb-4">
-                Color Analysis Results
-              </h2>
-
-              {/* Color Wheel */}
-              <div className="bg-gradient-to-br from-purple-50 to-violet-50 rounded-xl p-8 mb-6">
-                <ColorWheel 
-                  userPencils={userPencils}
-                  dominantHue={matches[0]?.color.hue || 0}
-                  dominantColor={matches[0]?.color.hex || '#EE204D'}
-                />
-                <div className="text-center mt-4">
-                  <p className="text-sm text-gray-600">
-                    Dominant Color: <span className="font-mono font-semibold">{matches[0]?.color.hex}</span>
+            <>
+              {/* Prominent Pencil Recommendations */}
+              <Card className="p-6 bg-gradient-to-br from-purple-500 to-violet-500 text-white border-4 border-purple-300 shadow-2xl">
+                <div className="text-center mb-6">
+                  <h2 className="text-3xl font-bold mb-2">
+                    ✏️ Recommended Pencils
+                  </h2>
+                  <p className="text-purple-100 text-lg">
+                    Use these Prismacolor pencils from your collection
                   </p>
                 </div>
-              </div>
 
-              {/* Top 3 Matches */}
-              <div>
-                <h3 className="text-lg font-semibold text-gray-900 mb-4">
-                  Top 3 Pencil Matches
-                </h3>
-                <div className="space-y-3">
+                <div className="grid grid-cols-1 gap-4">
                   {matches.map((match, index) => (
                     <div
                       key={index}
-                      className="flex items-center gap-4 p-4 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
+                      className="flex items-center gap-4 p-5 bg-white/95 backdrop-blur rounded-xl shadow-lg border-2 border-purple-200"
                     >
-                      <div className="text-2xl font-bold text-gray-400">
-                        #{index + 1}
+                      <div className="flex-shrink-0">
+                        <div className="text-3xl font-bold text-purple-600 bg-purple-100 rounded-full w-14 h-14 flex items-center justify-center">
+                          {index + 1}
+                        </div>
                       </div>
                       <div
-                        className="w-16 h-16 rounded-lg border-2 border-gray-200 shadow-sm"
+                        className="w-20 h-20 rounded-xl border-3 border-gray-300 shadow-md flex-shrink-0"
                         style={{ backgroundColor: match.color.hex }}
                       />
                       <div className="flex-1">
-                        <h4 className="font-semibold text-gray-900">
+                        <h3 className="text-2xl font-bold text-gray-900 mb-1">
                           {match.color.name}
-                        </h4>
-                        <p className="text-sm text-gray-600">
+                        </h3>
+                        <p className="text-lg text-gray-600 font-mono font-semibold">
                           {match.color.number}
                         </p>
+                        <p className="text-sm text-gray-500 mt-1">
+                          {index === 0 ? '🎨 Primary color - Use for main areas' : 
+                           index === 1 ? '✨ Secondary - Shading & accents' : 
+                           '🌟 Tertiary - Highlights & details'}
+                        </p>
                       </div>
-                      <div className="text-right">
-                        <div className="text-2xl font-bold text-purple-600">
+                      <div className="text-right flex-shrink-0">
+                        <div className="text-4xl font-bold text-purple-600">
                           {match.percentage}%
                         </div>
-                        <p className="text-xs text-gray-500">match</p>
+                        <p className="text-sm text-gray-600 font-semibold">match</p>
                       </div>
                     </div>
                   ))}
                 </div>
-              </div>
-            </Card>
+
+                <div className="mt-6 p-4 bg-white/20 backdrop-blur rounded-lg border-2 border-white/30">
+                  <p className="text-center text-white font-semibold">
+                    💡 <span className="text-yellow-200">Pro Tip:</span> Start with your highest match percentage for base colors, 
+                    then layer in the others for depth and dimension
+                  </p>
+                </div>
+              </Card>
+
+              {/* Artwork Preview with Color Analysis */}
+              <Card className="p-6 bg-white/95 backdrop-blur">
+                <h2 className="text-xl font-semibold text-gray-900 mb-4">
+                  📊 Color Analysis & Distribution
+                </h2>
+
+                <div className="grid md:grid-cols-2 gap-6">
+                  {/* Artwork with markers */}
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">
+                      Your Artwork
+                    </h3>
+                    <div className="relative rounded-xl overflow-hidden border-2 border-gray-200">
+                      <img 
+                        src={artworkImage} 
+                        alt="Analyzed artwork" 
+                        className="w-full"
+                      />
+                      {/* Color zone markers */}
+                      <div className="absolute top-4 left-4 w-6 h-6 rounded-full border-4 border-white shadow-lg" 
+                           style={{ backgroundColor: matches[0]?.color.hex }}>
+                      </div>
+                      <div className="absolute top-1/2 right-4 w-6 h-6 rounded-full border-4 border-white shadow-lg" 
+                           style={{ backgroundColor: matches[1]?.color.hex }}>
+                      </div>
+                      <div className="absolute bottom-4 left-1/3 w-6 h-6 rounded-full border-4 border-white shadow-lg" 
+                           style={{ backgroundColor: matches[2]?.color.hex }}>
+                      </div>
+                    </div>
+                    <p className="text-xs text-gray-500 mt-2 text-center">
+                      Colored dots show where each pencil color appears most
+                    </p>
+                  </div>
+
+                  {/* Color Wheel */}
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-700 mb-3 uppercase tracking-wide">
+                      Color Wheel Analysis
+                    </h3>
+                    <div className="bg-gradient-to-br from-purple-50 to-violet-50 rounded-xl p-6">
+                      <ColorWheel 
+                        userPencils={userPencils}
+                        dominantHue={matches[0]?.color.hue || 0}
+                        dominantColor={matches[0]?.color.hex || '#EE204D'}
+                      />
+                      <div className="text-center mt-4">
+                        <p className="text-sm text-gray-600">
+                          Dominant: <span className="font-mono font-semibold">{matches[0]?.color.hex}</span>
+                        </p>
+                        <p className="text-xs text-gray-500 mt-1">
+                          {userPencils.length} pencils available in your collection
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </Card>
+            </>
           )}
         </div>
       </div>
