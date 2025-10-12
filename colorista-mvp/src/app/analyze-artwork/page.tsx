@@ -12,7 +12,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import ProgressStepper from '@/components/ui/ProgressStepper';
 import { ExtractedColor } from '@/lib/algorithms/colorExtraction';
 import { getBrandById } from '@/lib/data/pencilBrands';
-import { Wand2, Palette, BookOpen } from 'lucide-react';
+import { Wand2, Palette } from 'lucide-react';
 
 // Dynamic imports for client-side only components
 const ColorWheel = dynamic(() => import('@/components/color/ColorWheel'), { 
@@ -25,16 +25,11 @@ const LineExtractor = dynamic(() => import('@/components/image/LineExtractor'), 
   loading: () => <div className="h-64 bg-slate-100 dark:bg-slate-800 rounded-lg animate-pulse" />
 });
 
-const ColoringGuideGenerator = dynamic(() => import('@/components/coloring/ColoringGuideGenerator'), { 
-  ssr: false,
-  loading: () => <div className="h-64 bg-slate-100 dark:bg-slate-800 rounded-lg animate-pulse" />
-});
 
 function AnalyzeArtworkContent() {
   const [selectedImage, setSelectedImage] = useState<ImageFile | null>(null);
   const [extractedColors, setExtractedColors] = useState<ExtractedColor[]>([]);
   const [showLineExtractor, setShowLineExtractor] = useState(false);
-  const [showColoringGuide, setShowColoringGuide] = useState(false);
   const searchParams = useSearchParams();
   const selectedBrand = searchParams.get('brand') || 'prismacolor';
   const brandInfo = getBrandById(selectedBrand);
@@ -149,43 +144,6 @@ function AnalyzeArtworkContent() {
             />
           )}
 
-          {/* Guided Coloring Sheet Feature */}
-          {extractedColors.length > 0 && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <BookOpen className="w-5 h-5" />
-                  Create Guided Coloring Sheet
-                </CardTitle>
-                <CardDescription>
-                  Generate a print-ready coloring guide with region detection and pencil recommendations
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {!showColoringGuide ? (
-                  <div className="text-center">
-                    <p className="text-sm text-slate-600 dark:text-slate-400 mb-4">
-                      Automatically detect color regions and create a professional coloring guide with pencil numbers
-                    </p>
-                    <Button 
-                      onClick={() => setShowColoringGuide(true)}
-                      className="flex items-center gap-2"
-                    >
-                      <BookOpen className="w-4 h-4" />
-                      Generate Coloring Guide
-                    </Button>
-                  </div>
-                ) : (
-                  <ColoringGuideGenerator 
-                    imageFile={selectedImage.file}
-                    extractedColors={extractedColors}
-                    selectedBrand={selectedBrand}
-                    className="w-full"
-                  />
-                )}
-              </CardContent>
-            </Card>
-          )}
           </div>
         </div>
       </main>
