@@ -1,0 +1,365 @@
+'use client';
+
+import React, { useRef, useEffect, useState } from 'react';
+import p5 from 'p5';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ExtractedColor } from '@/lib/algorithms/colorExtraction';
+import { 
+  PencilColor, 
+  positionOnWheel, 
+  findClosestPencils,
+  calculateProximity,
+  MOCK_PENCIL_DATA 
+} from '@/lib/utils/colorPositioning';
+import { Palette, Target } from 'lucide-react';
+
+interface ColorWheelProps {
+  artworkColors: ExtractedColor[];
+  pencils?: PencilColor[];
+  className?: string;
+}
+
+interface Tooltip {
+  visible: boolean;
+  x: number;
+  y: number;
+  content: string;
+}
+
+export default function ColorWheel({ 
+  artworkColors, 
+  pencils = MOCK_PENCIL_DATA, 
+  className 
+}: ColorWheelProps) {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const p5InstanceRef = useRef<p5 | null>(null);
+  const [tooltip, setTooltip] = useState<Tooltip>({ visible: false, x: 0, y: 0, content: '' });
+  const [selectedColor, setSelectedColor] = useState<ExtractedColor | null>(null);
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+
+    const sketch = (p: p5) => {
+      let canvasSize = 400;
+      let wheelRadius = 160;
+      let centerX = canvasSize / 2;
+      let centerY = canvasSize / 2;
+      let animationFrame = 0;
+
+      p.setup = () => {
+        const canvas = p.createCanvas(canvasSize, canvasSize);
+        canvas.parent(containerRef.current!);
+        p.frameRate(60);
+      };
+
+      p.windowResized = () => {
+        if (containerRef.current) {
+          const containerWidth = containerRef.current.clientWidth;
+          canvasSize = Math.min(containerWidth - 32, 400);
+          wheelRadius = canvasSize * 0.4;
+          centerX = canvasSize / 2;
+          centerY = canvasSize / 2;
+          p.resizeCanvas(canvasSize, canvasSize);
+        }
+      };
+
+      p.draw = () => {
+        p.background(248, 250, 252); // slate-50
+        animationFrame += 0.02;
+
+        // Draw color wheel background
+        drawColorWheel(p);
+        
+        // Draw pencil markers
+        drawPencilMarkers(p);
+        
+        // Draw artwork color markers  
+        drawArtworkMarkers(p);
+        
+        // Draw proximity lines
+        drawProximityLines(p);
+        
+        // Draw center dot
+        p.fill(100);
+        p.noStroke();
+        p.circle(centerX, centerY, 8);
+      };
+
+      function drawColorWheel(p: p5) {
+        p.strokeWeight(1);
+        p.stroke(200, 100);
+        
+        // Draw concentric circles for saturation levels
+        for (let r = wheelRadius * 0.2; r <= wheelRadius; r += wheelRadius * 0.2) {
+          p.noFill();
+          p.circle(centerX, centerY, r * 2);
+        }
+        
+        // Draw hue divisions
+        for (let angle = 0; angle < 360; angle += 30) {
+          const rad = (angle * Math.PI) / 180;
+          const x1 = centerX + Math.cos(rad) * wheelRadius * 0.8;
+          const y1 = centerY + Math.sin(rad) * wheelRadius * 0.8;
+          const x2 = centerX + Math.cos(rad) * wheelRadius;
+          const y2 = centerY + Math.sin(rad) * wheelRadius;
+          
+          p.line(x1, y1, x2, y2);
+        }
+      }
+
+      function drawPencilMarkers(p: p5) {
+        pencils.forEach(pencil => {
+          const pos = positionOnWheel(pencil.rgb, centerX, centerY, wheelRadius);
+          
+          // Pulsing animation for pencils
+          const pulse = 1 + Math.sin(animationFrame * 2) * 0.1;
+          const size = 8 * pulse;
+          
+          // Pencil marker - square shape
+          p.fill(pencil.rgb[0], pencil.rgb[1], pencil.rgb[2]);
+          p.stroke(255);
+          p.strokeWeight(2);
+          p.rectMode(p.CENTER);
+          p.square(pos.x, pos.y, size);
+          
+          // Label for closer pencils
+          if (selectedColor) {
+            const distance = calculateProximity(selectedColor.rgb, pencil.rgb);
+            if (distance < 100) {
+              p.fill(0);
+              p.noStroke();
+              p.textAlign(p.CENTER);
+              p.textSize(8);
+              p.text(pencil.name.substring(0, 8), pos.x, pos.y + 15);
+            }
+          }
+        });
+      }
+
+      function drawArtworkMarkers(p: p5) {
+        artworkColors.forEach((color, index) => {
+          const pos = positionOnWheel(color.rgb, centerX, centerY, wheelRadius);
+          
+          // Artwork marker - circle shape with percentage-based size
+          const baseSize = 12;
+          const size = baseSize + (color.percentage / 10) * 8; // Larger for more dominant colors
+          
+          // Glow effect for selected color
+          if (selectedColor === color) {
+            p.fill(255, 255, 255, 100);
+            p.noStroke();
+            p.circle(pos.x, pos.y, size + 8);
+          }
+          
+          p.fill(color.rgb[0], color.rgb[1], color.rgb[2]);
+          p.stroke(255);
+          p.strokeWeight(3);
+          p.circle(pos.x, pos.y, size);
+          
+          // Inner white dot
+          p.fill(255);
+          p.noStroke();
+          p.circle(pos.x, pos.y, 4);
+          
+          // Percentage label
+          p.fill(0);
+          p.textAlign(p.CENTER);
+          p.textSize(10);
+          p.text(`${color.percentage.toFixed(0)}%`, pos.x, pos.y - size/2 - 8);
+        });
+      }
+
+      function drawProximityLines(p: p5) {
+        if (!selectedColor) return;
+        
+        const selectedPos = positionOnWheel(selectedColor.rgb, centerX, centerY, wheelRadius);
+        const closestPencils = findClosestPencils(selectedColor.rgb, pencils, 3);
+        
+        closestPencils.forEach((pencil, index) => {
+          const pencilPos = positionOnWheel(pencil.rgb, centerX, centerY, wheelRadius);
+          
+          // Line opacity based on proximity (closer = more opaque)
+          const maxDistance = 255 * Math.sqrt(3); // Max possible RGB distance
+          const opacity = Math.max(50, 255 - (pencil.distance / maxDistance) * 200);
+          
+          // Animated dashed line
+          p.stroke(100, 100, 255, opacity);
+          p.strokeWeight(2);
+          
+          const segments = 10;
+          const dx = (pencilPos.x - selectedPos.x) / segments;
+          const dy = (pencilPos.y - selectedPos.y) / segments;
+          
+          for (let i = 0; i < segments; i += 2) {
+            const x1 = selectedPos.x + dx * i;
+            const y1 = selectedPos.y + dy * i;
+            const x2 = selectedPos.x + dx * (i + 1);
+            const y2 = selectedPos.y + dy * (i + 1);
+            
+            if (i + 1 < segments) {
+              p.line(x1, y1, x2, y2);
+            }
+          }
+        });
+      }
+
+      p.mousePressed = () => {
+        // Check if clicked on an artwork color
+        artworkColors.forEach(color => {
+          const pos = positionOnWheel(color.rgb, centerX, centerY, wheelRadius);
+          const distance = p.dist(p.mouseX, p.mouseY, pos.x, pos.y);
+          
+          if (distance < 15) {
+            setSelectedColor(selectedColor === color ? null : color);
+          }
+        });
+      };
+
+      p.mouseMoved = () => {
+        type HoveredItem = { content: string; x: number; y: number };
+        let hoveredItem: HoveredItem | null = null;
+        
+        // Check artwork colors
+        artworkColors.forEach(color => {
+          const pos = positionOnWheel(color.rgb, centerX, centerY, wheelRadius);
+          const distance = p.dist(p.mouseX, p.mouseY, pos.x, pos.y);
+          
+          if (distance < 15) {
+            hoveredItem = {
+              content: `Artwork Color: ${color.hex.toUpperCase()}\\n${color.percentage.toFixed(1)}% of image\\nRGB(${color.rgb.join(', ')})`,
+              x: p.mouseX,
+              y: p.mouseY
+            };
+          }
+        });
+        
+        // Check pencils
+        if (!hoveredItem) {
+          pencils.forEach(pencil => {
+            const pos = positionOnWheel(pencil.rgb, centerX, centerY, wheelRadius);
+            const distance = p.dist(p.mouseX, p.mouseY, pos.x, pos.y);
+            
+            if (distance < 10) {
+              hoveredItem = {
+                content: `${pencil.brand} ${pencil.name}\\n${pencil.hex.toUpperCase()}\\nRGB(${pencil.rgb.join(', ')})`,
+                x: p.mouseX,
+                y: p.mouseY
+              };
+            }
+          });
+        }
+        
+        if (hoveredItem !== null) {
+          setTooltip({
+            visible: true,
+            x: (hoveredItem as HoveredItem).x,
+            y: (hoveredItem as HoveredItem).y,
+            content: (hoveredItem as HoveredItem).content
+          });
+        } else {
+          setTooltip(prev => ({ ...prev, visible: false }));
+        }
+      };
+    };
+
+    p5InstanceRef.current = new p5(sketch);
+
+    return () => {
+      if (p5InstanceRef.current) {
+        p5InstanceRef.current.remove();
+        p5InstanceRef.current = null;
+      }
+    };
+  }, [artworkColors, pencils, selectedColor]);
+
+  const getRecommendations = () => {
+    if (!selectedColor) return [];
+    return findClosestPencils(selectedColor.rgb, pencils, 3);
+  };
+
+  const recommendations = getRecommendations();
+
+  return (
+    <div className={className}>
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Target className="w-5 h-5" />
+            Interactive Color Wheel
+          </CardTitle>
+          <p className="text-sm text-slate-600 dark:text-slate-400">
+            Click on artwork colors (circles) to see pencil recommendations. Squares represent your pencil collection.
+          </p>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <div className="relative">
+            <div ref={containerRef} className="w-full flex justify-center" />
+            
+            {/* Tooltip */}
+            {tooltip.visible && (
+              <div 
+                className="absolute z-10 px-2 py-1 text-xs bg-black text-white rounded pointer-events-none whitespace-pre-line"
+                style={{ 
+                  left: tooltip.x + 10, 
+                  top: tooltip.y - 10,
+                  transform: 'translateY(-100%)'
+                }}
+              >
+                {tooltip.content}
+              </div>
+            )}
+          </div>
+
+          {/* Recommendations Panel */}
+          {selectedColor && recommendations.length > 0 && (
+            <div className="bg-slate-50 dark:bg-slate-800 rounded-lg p-4">
+              <h3 className="font-semibold text-slate-900 dark:text-slate-100 mb-3 flex items-center gap-2">
+                <Palette className="w-4 h-4" />
+                Best Pencil Matches for {selectedColor.hex.toUpperCase()}
+              </h3>
+              <div className="space-y-2">
+                {recommendations.map((pencil, index) => (
+                  <div key={pencil.id} className="flex items-center gap-3 p-2 bg-white dark:bg-slate-700 rounded">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-slate-600 dark:text-slate-400">
+                        #{index + 1}
+                      </span>
+                      <div 
+                        className="w-6 h-6 rounded border border-slate-300 dark:border-slate-600"
+                        style={{ backgroundColor: pencil.hex }}
+                      />
+                    </div>
+                    <div className="flex-1">
+                      <p className="font-medium text-slate-900 dark:text-slate-100">
+                        {pencil.brand} {pencil.name}
+                      </p>
+                      <p className="text-xs text-slate-500 dark:text-slate-400">
+                        {pencil.hex.toUpperCase()} • Match: {Math.max(0, 100 - (pencil.distance / 255) * 100).toFixed(0)}%
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Legend */}
+          <div className="flex flex-wrap gap-4 text-sm text-slate-600 dark:text-slate-400">
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 bg-blue-500 rounded-full border-2 border-white"></div>
+              <span>Artwork Colors</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-4 h-4 bg-red-500 border-2 border-white"></div>
+              <span>Your Pencils</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-0.5 bg-blue-400"></div>
+              <span>Color Proximity</span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
