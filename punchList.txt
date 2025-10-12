@@ -1,0 +1,221 @@
+⏺ Read(PRD.md)
+  ⎿  Read 626 lines (ctrl+r to expand)
+
+⏺ Based on the PRD.md, here's the complete Next.js 14 project setup for
+  Colorista MVP:
+
+  Setup Commands
+
+  # 1. Initialize Next.js 14 with TypeScript and App Router
+  npx create-next-app@latest colorista-mvp --typescript --tailwind --eslint
+  --app --src-dir --import-alias "@/*"
+
+  # 2. Navigate to project
+  cd colorista-mvp
+
+  # 3. Install core dependencies
+  npm install dexie lucide-react @radix-ui/react-slot
+  @radix-ui/react-dropdown-menu @radix-ui/react-toast
+  class-variance-authority clsx tailwind-merge next-themes canvas-confetti
+  react-color file-saver
+
+  # 4. Install development dependencies
+  npm install -D @types/react-color @types/file-saver @tailwindcss/forms
+  @tailwindcss/aspect-ratio
+
+  # 5. Install shadcn/ui
+  npx shadcn-ui@latest init
+
+  # 6. Install core shadcn/ui components
+  npx shadcn-ui@latest add button card input label textarea select toast
+  dropdown-menu
+
+  # 7. Install PWA support
+  npm install next-pwa
+
+  # 8. Install Playwright for testing
+  npm init playwright@latest
+
+  # 9. Install additional Playwright dependencies for testing
+  npm install -D @playwright/test
+
+  # 10. Create project structure
+  mkdir -p
+  src/{components/{ui,camera,color,projects,providers,pwa},hooks,lib,types}
+  mkdir -p test-data/{images,expected}
+  mkdir -p public/{icons,samples}
+  mkdir -p tests/{e2e,unit,visual}
+
+  Project Structure
+
+  colorista-mvp/
+  ├── src/
+  │   ├── app/                          # Next.js App Router
+  │   │   ├── layout.tsx               # Root layout with PWA config
+  │   │   ├── page.tsx                 # Main homepage
+  │   │   ├── upload-pencils/
+  │   │   │   └── page.tsx             # Pencil collection upload
+  │   │   ├── analyze-artwork/
+  │   │   │   └── page.tsx             # Artwork analysis
+  │   │   ├── results/
+  │   │   │   └── page.tsx             # Color matching results
+  │   │   └── globals.css              # Global styles
+  │   ├── components/
+  │   │   ├── ui/                      # shadcn/ui components
+  │   │   │   ├── button.tsx
+  │   │   │   ├── card.tsx
+  │   │   │   ├── input.tsx
+  │   │   │   ├── toast.tsx
+  │   │   │   └── ...
+  │   │   ├── camera/
+  │   │   │   ├── camera-capture.tsx   # Camera interface
+  │   │   │   └── image-upload.tsx     # File upload component
+  │   │   ├── color/
+  │   │   │   ├── color-wheel.tsx      # p5.js color wheel
+  │   │   │   ├── color-analysis.tsx   # Color extraction display
+  │   │   │   └── pencil-match.tsx     # Pencil recommendation cards
+  │   │   ├── projects/
+  │   │   │   ├── project-card.tsx     # Individual project display
+  │   │   │   └── projects-grid.tsx    # Project list view
+  │   │   ├── providers/
+  │   │   │   ├── theme-provider.tsx   # Dark/light mode
+  │   │   │   └── database-provider.tsx # IndexedDB context
+  │   │   └── pwa/
+  │   │       ├── install-prompt.tsx   # PWA install banner
+  │   │       └── offline-indicator.tsx # Network status
+  │   ├── hooks/
+  │   │   ├── use-camera.ts            # Camera access hook
+  │   │   ├── use-database.ts          # IndexedDB operations
+  │   │   ├── use-color-analysis.ts    # Color extraction logic
+  │   │   ├── use-online.ts            # Network status
+  │   │   └── use-pwa.ts               # PWA installation
+  │   ├── lib/
+  │   │   ├── database.ts              # IndexedDB schema (Dexie)
+  │   │   ├── color-algorithms.ts      # Delta-E, HSL/LAB conversion
+  │   │   ├── prismacolor-database.ts  # Pencil color data
+  │   │   ├── cv-processing.ts         # Computer vision functions
+  │   │   └── utils.ts                 # General utilities
+  │   └── types/
+  │       ├── color.ts                 # Color-related types
+  │       ├── pencil.ts                # Pencil data types
+  │       ├── project.ts               # Project schema types
+  │       └── database.ts              # IndexedDB types
+  ├── tests/
+  │   ├── e2e/                         # End-to-end Playwright tests
+  │   │   ├── material-detection.spec.ts
+  │   │   ├── artwork-analysis.spec.ts
+  │   │   ├── pwa-functionality.spec.ts
+  │   │   └── cross-browser.spec.ts
+  │   ├── unit/                        # Jest unit tests
+  │   │   ├── color-algorithms.test.ts
+  │   │   ├── cv-processing.test.ts
+  │   │   └── utils.test.ts
+  │   └── visual/                      # Visual regression tests
+  │       └── screenshots/             # Baseline images
+  ├── test-data/
+  │   ├── images/                      # Sample test images
+  │   │   ├── colored-pencils-12.jpg
+  │   │   ├── colored-pencils-72.jpg
+  │   │   ├── artwork-landscape.jpg
+  │   │   └── artwork-portrait.jpg
+  │   └── expected/                    # Expected test outputs
+  │       ├── color-matches.json
+  │       └── cv-results.json
+  ├── public/
+  │   ├── icons/                       # PWA icons (192x192, 512x512)
+  │   ├── samples/                     # Demo images
+  │   ├── manifest.json               # PWA manifest
+  │   └── sw.js                       # Service worker
+  ├── playwright.config.ts            # Playwright configuration
+  ├── next.config.js                  # Next.js + PWA config
+  ├── tailwind.config.js              # Tailwind CSS config
+  ├── components.json                 # shadcn/ui config
+  └── package.json                    # Dependencies
+
+  Additional Configuration Files
+
+  # Create configuration files
+  cat > next.config.js << 'EOF'
+  const withPWA = require('next-pwa')({
+    dest: 'public',
+    register: true,
+    skipWaiting: true,
+    disable: process.env.NODE_ENV === 'development'
+  })
+
+  /** @type {import('next').NextConfig} */
+  const nextConfig = {
+    experimental: {
+      appDir: true,
+    },
+    images: {
+      domains: ['localhost'],
+    },
+  }
+
+  module.exports = withPWA(nextConfig)
+  EOF
+
+  # Create PWA manifest
+  cat > public/manifest.json << 'EOF'
+  {
+    "name": "Colorista - Color Matching for Artists",
+    "short_name": "Colorista",
+    "description": "Match artwork colors to your personal art supply 
+  collection",
+    "theme_color": "#3b82f6",
+    "background_color": "#ffffff",
+    "display": "standalone",
+    "orientation": "portrait",
+    "scope": "/",
+    "start_url": "/",
+    "icons": [
+      {
+        "src": "/icons/icon-192x192.png",
+        "sizes": "192x192",
+        "type": "image/png"
+      },
+      {
+        "src": "/icons/icon-512x512.png",
+        "sizes": "512x512",
+        "type": "image/png"
+      }
+    ]
+  }
+  EOF
+
+  # Create Playwright config
+  cat > playwright.config.ts << 'EOF'
+  import { defineConfig, devices } from '@playwright/test';
+
+  export default defineConfig({
+    testDir: './tests/e2e',
+    fullyParallel: true,
+    forbidOnly: !!process.env.CI,
+    retries: process.env.CI ? 2 : 0,
+    workers: process.env.CI ? 1 : undefined,
+    reporter: 'html',
+    use: {
+      baseURL: 'http://localhost:3000',
+      trace: 'on-first-retry',
+      screenshot: 'only-on-failure',
+    },
+    projects: [
+      { name: 'chrome', use: { ...devices['Desktop Chrome'] } },
+      { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+      { name: 'safari', use: { ...devices['Desktop Safari'] } },
+      { name: 'mobile-chrome', use: { ...devices['Pixel 5'] } },
+      { name: 'mobile-safari', use: { ...devices['iPhone 13'] } },
+    ],
+    webServer: {
+      command: 'npm run dev',
+      url: 'http://localhost:3000',
+      reuseExistingServer: !process.env.CI,
+    },
+  });
+  EOF
+
+  # Update package.json scripts
+  npm pkg set scripts.test="playwright test"
+  npm pkg set scripts.test:ui="playwright test --ui"
+  npm pkg set scripts.test:report="playwright show-report"
