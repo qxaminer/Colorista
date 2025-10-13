@@ -126,8 +126,3 @@ declare global {
     p5: any;
   }
 }
-
-
-
-
-

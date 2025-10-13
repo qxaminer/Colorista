@@ -164,14 +164,14 @@ export default function ImageUpload({ onImageSelect, sampleImagePath, className 
                 </p>
               </div>
 
-              <div className="flex gap-2">
-                <Button onClick={triggerFileInput} variant="outline" className="flex-1">
-                  <Upload className="mr-2 h-4 w-4" />
-                  Upload Different Image
+              <div className="flex flex-col sm:flex-row gap-2">
+                <Button onClick={triggerFileInput} variant="outline" className="flex-1 min-w-0">
+                  <Upload className="mr-2 h-4 w-4 flex-shrink-0" />
+                  <span className="truncate">Upload Different Image</span>
                 </Button>
                 {sampleImagePath && (
-                  <Button onClick={handleSampleImageLoad} variant="outline">
-                    <ImageIcon className="mr-2 h-4 w-4" />
+                  <Button onClick={handleSampleImageLoad} variant="outline" className="sm:min-w-[120px]">
+                    <ImageIcon className="mr-2 h-4 w-4 flex-shrink-0" />
                     Try Sample
                   </Button>
                 )}
@@ -215,17 +215,17 @@ export default function ImageUpload({ onImageSelect, sampleImagePath, className 
                 </div>
               </div>
 
-              <div className="flex flex-col sm:flex-row gap-3 w-full max-w-xs">
+              <div className="flex flex-col sm:flex-row gap-3 w-full max-w-sm px-4 sm:px-0">
                 <Button 
                   onClick={(e) => {
                     e.stopPropagation();
                     triggerFileInput();
                   }}
                   disabled={uploadState === 'uploading'}
-                  className="flex-1"
+                  className="flex-1 min-w-0"
                 >
-                  <Upload className="mr-2 h-4 w-4" />
-                  Select File
+                  <Upload className="mr-2 h-4 w-4 flex-shrink-0" />
+                  <span className="truncate">Select File</span>
                 </Button>
                 
                 {sampleImagePath && (
@@ -236,10 +236,10 @@ export default function ImageUpload({ onImageSelect, sampleImagePath, className 
                     }}
                     variant="outline"
                     disabled={uploadState === 'uploading'}
-                    className="flex-1"
+                    className="flex-1 sm:min-w-[120px] min-w-0"
                   >
-                    <ImageIcon className="mr-2 h-4 w-4" />
-                    Try Sample
+                    <ImageIcon className="mr-2 h-4 w-4 flex-shrink-0" />
+                    <span className="truncate">Try Sample</span>
                   </Button>
                 )}
               </div>

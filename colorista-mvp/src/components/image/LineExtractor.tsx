@@ -53,6 +53,29 @@ export default function LineExtractor({ imageFile, className }: LineExtractorPro
   });
 
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const touchHandledRef = useRef<boolean>(false);
+
+  // Helper function for mobile-friendly button handling
+  const createMobileButtonHandler = useCallback((handler: () => void) => {
+    return {
+      onClick: (e: React.MouseEvent) => {
+        // Only handle click if touch wasn't already handled
+        if (!touchHandledRef.current) {
+          handler();
+        }
+        touchHandledRef.current = false;
+      },
+      onTouchEnd: (e: React.TouchEvent) => {
+        e.preventDefault();
+        touchHandledRef.current = true;
+        handler();
+        // Reset flag after a short delay
+        setTimeout(() => {
+          touchHandledRef.current = false;
+        }, 100);
+      }
+    };
+  }, []);
 
   const processImage = useCallback(async (options: EdgeDetectionOptions) => {
     setState(prev => ({ ...prev, isProcessing: true }));
@@ -102,16 +125,20 @@ export default function LineExtractor({ imageFile, className }: LineExtractorPro
   }, [imageFile]);
 
   const handleDetailChange = useCallback((detail: 'low' | 'medium' | 'high') => {
+    if (state.isProcessing) return; // Prevent double-click
+    // Set loading state immediately for instant feedback
+    setState(prev => ({ ...prev, isProcessing: true, currentOptions: { ...prev.currentOptions, detail } }));
     const options = getCombinedPresetOptions(detail, state.selectedQuality);
-    setState(prev => ({ ...prev, selectedQuality: prev.selectedQuality }));
     processImage(options);
-  }, [processImage, state.selectedQuality]);
+  }, [processImage, state.selectedQuality, state.isProcessing]);
 
   const handleQualityChange = useCallback((quality: 'draft' | 'good' | 'best') => {
+    if (state.isProcessing) return; // Prevent double-click
+    // Set loading state immediately for instant feedback
+    setState(prev => ({ ...prev, isProcessing: true, selectedQuality: quality }));
     const options = getCombinedPresetOptions(state.currentOptions.detail, quality);
-    setState(prev => ({ ...prev, selectedQuality: quality }));
     processImage(options);
-  }, [processImage, state.currentOptions.detail]);
+  }, [processImage, state.currentOptions.detail, state.isProcessing]);
 
   const handleDownloadPNG = useCallback(() => {
     if (state.lineArt) {
@@ -218,24 +245,26 @@ export default function LineExtractor({ imageFile, className }: LineExtractorPro
             Convert your photo to a line drawing using advanced edge detection
           </p>
         </CardHeader>
-        <CardContent className="space-y-6">
+        <CardContent className="space-y-6 px-4 sm:px-6">
           {/* Detail Level Controls */}
           <div className="space-y-3">
             <Label className="text-sm font-medium">Detail Level</Label>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex flex-wrap gap-2 px-0 sm:px-0">
               {(['low', 'medium', 'high'] as const).map((detail) => (
                 <Button
                   key={detail}
                   variant={state.currentOptions.detail === detail ? 'default' : 'outline'}
                   size="sm"
-                  onClick={() => handleDetailChange(detail)}
+                  {...createMobileButtonHandler(() => handleDetailChange(detail))}
                   disabled={state.isProcessing}
-                  className="flex items-center gap-2"
+                  className={`flex items-center gap-2 flex-1 sm:flex-none min-w-[80px] ${
+                    state.isProcessing ? 'pointer-events-none' : ''
+                  }`}
                 >
                   {state.isProcessing && state.currentOptions.detail === detail && (
-                    <Loader2 className="w-3 h-3 animate-spin" />
+                    <Loader2 className="w-3 h-3 animate-spin flex-shrink-0" />
                   )}
-                  {detail.charAt(0).toUpperCase() + detail.slice(1)}
+                  <span className="truncate">{detail.charAt(0).toUpperCase() + detail.slice(1)}</span>
                 </Button>
               ))}
             </div>
@@ -258,15 +287,17 @@ export default function LineExtractor({ imageFile, className }: LineExtractorPro
                   key={quality}
                   variant={state.selectedQuality === quality ? 'default' : 'outline'}
                   size="sm"
-                  onClick={() => handleQualityChange(quality)}
+                  {...createMobileButtonHandler(() => handleQualityChange(quality))}
                   disabled={state.isProcessing}
-                  className="flex items-center gap-2"
+                  className={`flex items-center gap-2 flex-1 sm:flex-none min-w-[80px] ${
+                    state.isProcessing ? 'pointer-events-none' : ''
+                  }`}
                 >
                   {state.isProcessing && state.selectedQuality === quality && (
-                    <Loader2 className="w-3 h-3 animate-spin" />
+                    <Loader2 className="w-3 h-3 animate-spin flex-shrink-0" />
                   )}
-                  {quality === 'best' && <Sparkles className="w-3 h-3" />}
-                  {quality.charAt(0).toUpperCase() + quality.slice(1)}
+                  {quality === 'best' && <Sparkles className="w-3 h-3 flex-shrink-0" />}
+                  <span className="truncate">{quality.charAt(0).toUpperCase() + quality.slice(1)}</span>
                 </Button>
               ))}
             </div>
@@ -292,27 +323,27 @@ export default function LineExtractor({ imageFile, className }: LineExtractorPro
 
           {/* Canvas Display */}
           <div className="space-y-4">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <Label className="text-sm font-medium">
                 {state.showOriginal ? 'Original Image' : 'Line Art Result'}
               </Label>
-              <div className="flex gap-2">
+              <div className="flex flex-wrap gap-2">
                 {state.original && state.lineArt && (
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={toggleView}
-                    className="flex items-center gap-1"
+                    {...createMobileButtonHandler(toggleView)}
+                    className="flex items-center gap-1 flex-1 sm:flex-none min-w-0"
                   >
                     {state.showOriginal ? (
                       <>
-                        <EyeOff className="w-3 h-3" />
-                        Show Line Art
+                        <EyeOff className="w-3 h-3 flex-shrink-0" />
+                        <span className="truncate">Show Line Art</span>
                       </>
                     ) : (
                       <>
-                        <Eye className="w-3 h-3" />
-                        Show Original
+                        <Eye className="w-3 h-3 flex-shrink-0" />
+                        <span className="truncate">Show Original</span>
                       </>
                     )}
                   </Button>
@@ -321,12 +352,19 @@ export default function LineExtractor({ imageFile, className }: LineExtractorPro
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => processImage(state.currentOptions)}
+                    {...createMobileButtonHandler(() => {
+                      if (!state.isProcessing) {
+                        setState(prev => ({ ...prev, isProcessing: true }));
+                        processImage(state.currentOptions);
+                      }
+                    })}
                     disabled={state.isProcessing}
-                    className="flex items-center gap-1"
+                    className={`flex items-center gap-1 flex-1 sm:flex-none min-w-0 ${
+                      state.isProcessing ? 'pointer-events-none' : ''
+                    }`}
                   >
-                    <RefreshCw className="w-3 h-3" />
-                    Reprocess
+                    <RefreshCw className="w-3 h-3 flex-shrink-0" />
+                    <span className="truncate">Reprocess</span>
                   </Button>
                 )}
               </div>
@@ -351,34 +389,41 @@ export default function LineExtractor({ imageFile, className }: LineExtractorPro
 
           {/* Action Buttons */}
           {state.lineArt && (
-            <div className="flex flex-wrap gap-2 pt-4 border-t border-slate-200 dark:border-slate-700">
+            <div className="flex flex-col sm:flex-row flex-wrap gap-2 pt-4 border-t border-slate-200 dark:border-slate-700">
               <Button
-                onClick={handleDownloadPNG}
-                className="flex items-center gap-2"
+                {...createMobileButtonHandler(handleDownloadPNG)}
+                className="flex items-center gap-2 flex-1 sm:flex-none min-w-0"
                 disabled={state.isProcessing}
               >
-                <Download className="w-4 h-4" />
-                Download PNG
+                <Download className="w-4 h-4 flex-shrink-0" />
+                <span className="truncate">Download PNG</span>
               </Button>
               {state.currentOptions.vectorOutput && (
                 <Button
-                  onClick={handleDownloadSVG}
+                  {...createMobileButtonHandler(handleDownloadSVG)}
                   variant="outline"
-                  className="flex items-center gap-2"
+                  className="flex items-center gap-2 flex-1 sm:flex-none min-w-0"
                   disabled={state.isProcessing || !state.svgData}
                 >
-                  <FileText className="w-4 h-4" />
-                  Download SVG
+                  <FileText className="w-4 h-4 flex-shrink-0" />
+                  <span className="truncate">Download SVG</span>
                 </Button>
               )}
               <Button
                 variant="outline"
-                onClick={() => processImage(state.currentOptions)}
+                {...createMobileButtonHandler(() => {
+                  if (!state.isProcessing) {
+                    setState(prev => ({ ...prev, isProcessing: true }));
+                    processImage(state.currentOptions);
+                  }
+                })}
                 disabled={state.isProcessing}
-                className="flex items-center gap-2"
+                className={`flex items-center gap-2 flex-1 sm:flex-none min-w-0 ${
+                  state.isProcessing ? 'pointer-events-none' : ''
+                }`}
               >
-                <RefreshCw className="w-4 h-4" />
-                Reprocess
+                <RefreshCw className="w-4 h-4 flex-shrink-0" />
+                <span className="truncate">Reprocess</span>
               </Button>
             </div>
           )}

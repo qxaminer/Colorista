@@ -6,7 +6,7 @@ import { Camera, Palette, ArrowRight } from "lucide-react";
 export default function Home() {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
-      <main className="container mx-auto px-4 py-8 md:py-16">
+      <main className="container mx-auto px-4 py-8 md:py-16 max-w-7xl">
         <div className="max-w-4xl mx-auto text-center space-y-8">
           <div className="space-y-4">
             <h1 className="text-4xl md:text-6xl font-bold text-slate-900 dark:text-slate-100 tracking-tight">
@@ -17,7 +17,7 @@ export default function Home() {
             </p>
           </div>
 
-          <div className="grid md:grid-cols-2 gap-6 mt-12">
+          <div className="grid md:grid-cols-2 gap-6 mt-12 px-4 sm:px-0">
             <Card className="border-2 hover:border-blue-200 dark:hover:border-blue-800 transition-colors">
               <CardHeader className="text-center">
                 <div className="mx-auto w-12 h-12 bg-blue-100 dark:bg-blue-900 rounded-full flex items-center justify-center mb-4">
@@ -30,9 +30,9 @@ export default function Home() {
               </CardHeader>
               <CardContent>
                 <Link href="/upload-pencils">
-                  <Button size="lg" className="w-full bg-blue-600 hover:bg-blue-700 text-white">
-                    Upload Pencils
-                    <ArrowRight className="ml-2 w-4 h-4" />
+                  <Button size="lg" className="w-full bg-blue-600 hover:bg-blue-700 text-white min-w-0">
+                    <span className="truncate">Upload Pencils</span>
+                    <ArrowRight className="ml-2 w-4 h-4 flex-shrink-0" />
                   </Button>
                 </Link>
               </CardContent>
@@ -50,9 +50,9 @@ export default function Home() {
               </CardHeader>
               <CardContent>
                 <Link href="/analyze-artwork">
-                  <Button size="lg" variant="outline" className="w-full border-green-600 text-green-600 hover:bg-green-50 dark:hover:bg-green-950">
-                    Analyze Artwork
-                    <ArrowRight className="ml-2 w-4 h-4" />
+                  <Button size="lg" variant="outline" className="w-full border-green-600 text-green-600 hover:bg-green-50 dark:hover:bg-green-950 min-w-0">
+                    <span className="truncate">Analyze Artwork</span>
+                    <ArrowRight className="ml-2 w-4 h-4 flex-shrink-0" />
                   </Button>
                 </Link>
               </CardContent>

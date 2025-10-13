@@ -71,7 +71,7 @@ export default function UploadPencils() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-50 to-slate-100 dark:from-slate-900 dark:to-slate-800">
-      <main className="container mx-auto px-4 py-8 md:py-16">
+      <main className="container mx-auto px-4 sm:px-6 py-8 md:py-16">
         <div className="max-w-4xl mx-auto space-y-8">
           <ProgressStepper currentStep={1} className="mb-8" />
           
@@ -93,11 +93,11 @@ export default function UploadPencils() {
                   Choose the brand of colored pencils you want to use for color matching
                 </CardDescription>
               </CardHeader>
-              <CardContent className="space-y-4">
+              <CardContent className="space-y-4 px-4 sm:px-6">
                 <div className="space-y-2">
                   <Label htmlFor="brand-select">Pencil Brand</Label>
                   <Select onValueChange={handleBrandSelect} value={selectedBrand}>
-                    <SelectTrigger id="brand-select">
+                    <SelectTrigger id="brand-select" className="w-full max-w-full">
                       <SelectValue placeholder="Choose a pencil brand..." />
                     </SelectTrigger>
                     <SelectContent>
