@@ -28,9 +28,11 @@ interface Tooltip {
 
 export default function ColorWheel({ 
   artworkColors, 
-  pencils = MOCK_PENCIL_DATA, 
+  pencils, 
   className 
 }: ColorWheelProps) {
+  // Use mock data only when pencils is undefined, not when it's an empty array
+  const pencilsToUse = pencils === undefined ? MOCK_PENCIL_DATA : pencils;
   const containerRef = useRef<HTMLDivElement>(null);
   const p5InstanceRef = useRef<p5 | null>(null);
   const [tooltip, setTooltip] = useState<Tooltip>({ visible: false, x: 0, y: 0, content: '' });
@@ -40,8 +42,21 @@ export default function ColorWheel({
     if (!containerRef.current) return;
 
     const sketch = (p: p5) => {
-      let canvasSize = 400;
-      let wheelRadius = 160;
+      // Get parent container width dynamically for responsive sizing
+      const container = containerRef.current;
+      const containerWidth = container?.clientWidth || 375;
+      const isMobile = window.innerWidth < 640;
+      
+      // Mobile: Use full container width minus padding (max 340px)
+      // Desktop: Can be larger (max 400px)
+      const maxMobileWidth = Math.min(containerWidth - 32, 340);
+      const maxDesktopWidth = Math.min(containerWidth - 32, 400);
+      let canvasSize = isMobile ? maxMobileWidth : maxDesktopWidth;
+      
+      // Ensure canvas is not too small
+      canvasSize = Math.max(canvasSize, 200);
+      
+      let wheelRadius = canvasSize * 0.4;
       let centerX = canvasSize / 2;
       let centerY = canvasSize / 2;
       let animationFrame = 0;
@@ -49,13 +64,28 @@ export default function ColorWheel({
       p.setup = () => {
         const canvas = p.createCanvas(canvasSize, canvasSize);
         canvas.parent(containerRef.current!);
+        // Ensure unique canvas ID to prevent conflicts
+        const uniqueId = `colorWheel-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`;
+        canvas.canvas.id = uniqueId;
         p.frameRate(60);
       };
 
       p.windowResized = () => {
         if (containerRef.current) {
-          const containerWidth = containerRef.current.clientWidth;
-          canvasSize = Math.min(containerWidth - 32, 400);
+          // Use same responsive sizing logic as initial setup
+          const container = containerRef.current;
+          const containerWidth = container.clientWidth;
+          const isMobile = window.innerWidth < 640;
+          
+          // Mobile: Use full container width minus padding (max 340px)
+          // Desktop: Can be larger (max 400px)
+          const maxMobileWidth = Math.min(containerWidth - 32, 340);
+          const maxDesktopWidth = Math.min(containerWidth - 32, 400);
+          canvasSize = isMobile ? maxMobileWidth : maxDesktopWidth;
+          
+          // Ensure canvas is not too small
+          canvasSize = Math.max(canvasSize, 200);
+          
           wheelRadius = canvasSize * 0.4;
           centerX = canvasSize / 2;
           centerY = canvasSize / 2;
@@ -108,7 +138,7 @@ export default function ColorWheel({
       }
 
       function drawPencilMarkers(p: p5) {
-        pencils.forEach(pencil => {
+        pencilsToUse.forEach(pencil => {
           const pos = positionOnWheel(pencil.rgb, centerX, centerY, wheelRadius);
           
           // Pulsing animation for pencils
@@ -173,7 +203,7 @@ export default function ColorWheel({
         if (!selectedColor) return;
         
         const selectedPos = positionOnWheel(selectedColor.rgb, centerX, centerY, wheelRadius);
-        const closestPencils = findClosestPencils(selectedColor.rgb, pencils, 3);
+        const closestPencils = findClosestPencils(selectedColor.rgb, pencilsToUse, 3);
         
         closestPencils.forEach((pencil, index) => {
           const pencilPos = positionOnWheel(pencil.rgb, centerX, centerY, wheelRadius);
@@ -235,7 +265,7 @@ export default function ColorWheel({
         
         // Check pencils
         if (!hoveredItem) {
-          pencils.forEach(pencil => {
+          pencilsToUse.forEach(pencil => {
             const pos = positionOnWheel(pencil.rgb, centerX, centerY, wheelRadius);
             const distance = p.dist(p.mouseX, p.mouseY, pos.x, pos.y);
             
@@ -270,11 +300,11 @@ export default function ColorWheel({
         p5InstanceRef.current = null;
       }
     };
-  }, [artworkColors, pencils, selectedColor]);
+  }, [artworkColors, pencilsToUse, selectedColor]);
 
   const getRecommendations = () => {
     if (!selectedColor) return [];
-    return findClosestPencils(selectedColor.rgb, pencils, 3);
+    return findClosestPencils(selectedColor.rgb, pencilsToUse, 3);
   };
 
   const recommendations = getRecommendations();
@@ -292,8 +322,8 @@ export default function ColorWheel({
           </p>
         </CardHeader>
         <CardContent className="space-y-6">
-          <div className="relative">
-            <div ref={containerRef} className="w-full flex justify-center" />
+          <div className="relative overflow-x-hidden">
+            <div ref={containerRef} className="w-full flex flex-col items-center gap-4 overflow-x-hidden" />
             
             {/* Tooltip */}
             {tooltip.visible && (
@@ -312,15 +342,15 @@ export default function ColorWheel({
 
           {/* Recommendations Panel */}
           {selectedColor && recommendations.length > 0 && (
-            <div className="bg-slate-50 dark:bg-slate-800 rounded-lg p-4">
+            <div className="bg-slate-50 dark:bg-slate-800 rounded-lg p-4 space-y-4">
               <h3 className="font-semibold text-slate-900 dark:text-slate-100 mb-3 flex items-center gap-2">
                 <Palette className="w-4 h-4" />
                 Best Pencil Matches for {selectedColor.hex.toUpperCase()}
               </h3>
-              <div className="space-y-2">
+              <div className="flex flex-col space-y-2">
                 {recommendations.map((pencil, index) => (
-                  <div key={pencil.id} className="flex items-center gap-3 p-2 bg-white dark:bg-slate-700 rounded">
-                    <div className="flex items-center gap-2">
+                  <div key={pencil.id} className="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-3 bg-white dark:bg-slate-700 rounded-lg">
+                    <div className="flex items-center gap-2 w-full sm:w-auto">
                       <span className="text-sm font-medium text-slate-600 dark:text-slate-400">
                         #{index + 1}
                       </span>
@@ -328,14 +358,14 @@ export default function ColorWheel({
                         className="w-6 h-6 rounded border border-slate-300 dark:border-slate-600"
                         style={{ backgroundColor: pencil.hex }}
                       />
-                    </div>
-                    <div className="flex-1">
-                      <p className="font-medium text-slate-900 dark:text-slate-100">
-                        {pencil.brand} {pencil.name}
-                      </p>
-                      <p className="text-xs text-slate-500 dark:text-slate-400">
-                        {pencil.hex.toUpperCase()} • Match: {Math.max(0, 100 - (pencil.distance / 255) * 100).toFixed(0)}%
-                      </p>
+                      <div className="flex-1 sm:flex-initial">
+                        <p className="font-medium text-slate-900 dark:text-slate-100">
+                          {pencil.brand} {pencil.name}
+                        </p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">
+                          {pencil.hex.toUpperCase()} • Match: {Math.max(0, 100 - (pencil.distance / 255) * 100).toFixed(0)}%
+                        </p>
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -344,7 +374,7 @@ export default function ColorWheel({
           )}
 
           {/* Legend */}
-          <div className="flex flex-wrap gap-4 text-sm text-slate-600 dark:text-slate-400">
+          <div className="flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-4 text-sm text-slate-600 dark:text-slate-400">
             <div className="flex items-center gap-2">
               <div className="w-4 h-4 bg-blue-500 rounded-full border-2 border-white"></div>
               <span>Artwork Colors</span>

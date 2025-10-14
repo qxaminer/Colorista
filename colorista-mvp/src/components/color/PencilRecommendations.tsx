@@ -206,22 +206,25 @@ export default function PencilRecommendations({
               {impactRecommendations.map((rec, index) => (
                 <div
                   key={`impact-${rec.pencil.pencilId}-${index}`}
-                  className="flex items-center gap-3 p-4 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer group"
+                  className="flex flex-col sm:flex-row items-start sm:items-center gap-3 p-4 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-800 transition-colors cursor-pointer group max-w-full"
                   onClick={() => copyToClipboard(`${rec.pencil.brand} ${rec.pencil.name} (${rec.pencil.pencilId})`, 'pencil')}
                 >
-                  {/* Rank Number */}
-                  <div className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300">
-                    {index + 1}
+                  {/* Mobile: Rank + Swatch in row, Desktop: All in row */}
+                  <div className="flex items-center gap-3 w-full sm:w-auto">
+                    {/* Rank Number */}
+                    <div className="flex items-center justify-center w-8 h-8 rounded-full bg-slate-200 dark:bg-slate-700 text-sm font-bold text-slate-700 dark:text-slate-300 flex-shrink-0">
+                      {index + 1}
+                    </div>
+
+                    {/* Pencil Color Swatch */}
+                    <div
+                      className="w-12 h-12 rounded-lg border-2 border-white shadow-sm flex-shrink-0"
+                      style={{ backgroundColor: rec.pencil.hex }}
+                    />
                   </div>
 
-                  {/* Pencil Color Swatch */}
-                  <div
-                    className="w-12 h-12 rounded-lg border-2 border-white shadow-sm flex-shrink-0"
-                    style={{ backgroundColor: rec.pencil.hex }}
-                  />
-
                   {/* Pencil Details */}
-                  <div className="flex-1 min-w-0">
+                  <div className="flex-1 min-w-0 w-full sm:w-auto">
                     <div className="flex items-center gap-2 mb-1">
                       <span className="font-semibold text-slate-900 dark:text-slate-100">
                         {rec.pencil.name}
@@ -237,28 +240,28 @@ export default function PencilRecommendations({
 
                     {/* Match Stats */}
                     <div className="space-y-1">
-                      <div className="flex items-center gap-4 text-sm">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-4 text-sm">
                         <span className="text-slate-600 dark:text-slate-400">
                           Match: <span className="font-medium text-slate-900 dark:text-slate-100">{rec.matchScore.toFixed(0)}%</span>
                         </span>
-                        <span className="text-slate-600 dark:text-slate-400">
+                        <span className="text-slate-600 dark:text-slate-400 hidden sm:block">
                           Coverage: <span className="font-medium text-slate-900 dark:text-slate-100">{rec.coverage.toFixed(1)}% of artwork</span>
                         </span>
-                        <span className="text-slate-600 dark:text-slate-400">
+                        <span className="text-slate-600 dark:text-slate-400 hidden sm:block">
                           Impact: <span className="font-medium text-slate-900 dark:text-slate-100">{rec.impactScore.toFixed(1)}</span>
                         </span>
                       </div>
                       
                       {/* Priority Badge */}
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
                         <Badge 
-                          className={`text-xs flex items-center gap-1 ${rec.priorityColor}`}
+                          className={`text-xs flex items-center gap-1 ${rec.priorityColor} w-fit`}
                           variant="secondary"
                         >
                           {rec.priorityIcon}
                           {rec.priority.toUpperCase()}
                         </Badge>
-                        <span className="text-xs text-slate-500 dark:text-slate-500">
+                        <span className="text-xs text-slate-500 dark:text-slate-500 break-words">
                           Artwork Color: {rec.artworkColor.hex.toUpperCase()}
                         </span>
                       </div>
@@ -270,11 +273,11 @@ export default function PencilRecommendations({
           </div>
 
           {/* Priority Summary */}
-          <div className="bg-slate-50 dark:bg-slate-800 rounded-lg p-4">
-            <h4 className="font-semibold text-slate-900 dark:text-slate-100 mb-3">
+          <div className="bg-slate-50 dark:bg-slate-800 rounded-lg p-4 sm:p-6">
+            <h4 className="font-semibold text-slate-900 dark:text-slate-100 mb-4">
               Priority Summary
             </h4>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="flex flex-col space-y-4 sm:grid sm:grid-cols-3 sm:gap-4 sm:space-y-0">
               {['Critical', 'Important', 'Nice-to-have'].map(priority => {
                 const count = impactRecommendations.filter(rec => rec.priority === priority).length;
                 const icon = priority === 'Critical' ? <AlertTriangle className="w-4 h-4" /> :
@@ -285,7 +288,7 @@ export default function PencilRecommendations({
                                  'text-gray-600';
                 
                 return (
-                  <div key={priority} className={`flex items-center gap-2 ${colorClass}`}>
+                  <div key={priority} className={`flex items-center gap-2 ${colorClass} p-2 sm:p-0`}>
                     {icon}
                     <span className="font-medium">{priority}:</span>
                     <span>{count} pencils</span>
@@ -293,7 +296,7 @@ export default function PencilRecommendations({
                 );
               })}
             </div>
-            <div className="mt-3 text-xs text-slate-500 dark:text-slate-500">
+            <div className="mt-4 space-y-2 text-xs text-slate-500 dark:text-slate-500">
               <p><strong>Critical:</strong> {'>'}20% coverage and {'>'}80% match</p>
               <p><strong>Important:</strong> {'>'}10% coverage or {'>'}90% match</p>
               <p><strong>Nice-to-have:</strong> Everything else</p>
@@ -301,35 +304,35 @@ export default function PencilRecommendations({
           </div>
 
           {/* Impact Summary Statistics */}
-          <div className="mt-6 p-4 bg-slate-50 dark:bg-slate-800 rounded-lg">
-            <h4 className="font-semibold text-slate-900 dark:text-slate-100 mb-2">
+          <div className="mt-6 p-4 sm:p-6 bg-slate-50 dark:bg-slate-800 rounded-lg">
+            <h4 className="font-semibold text-slate-900 dark:text-slate-100 mb-4">
               Impact Analysis Summary
             </h4>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
-              <div>
-                <span className="text-slate-600 dark:text-slate-400">Top Recommendations:</span>
+            <div className="flex flex-col space-y-4 sm:grid sm:grid-cols-2 lg:grid-cols-4 sm:gap-4 sm:space-y-0 text-sm">
+              <div className="p-3 bg-white dark:bg-slate-700 rounded-lg sm:p-0 sm:bg-transparent">
+                <span className="text-slate-600 dark:text-slate-400 block break-words">Top Recommendations:</span>
                 <p className="font-medium text-slate-900 dark:text-slate-100">
                   {impactRecommendations.length}
                 </p>
               </div>
-              <div>
-                <span className="text-slate-600 dark:text-slate-400">Avg. Match Quality:</span>
+              <div className="p-3 bg-white dark:bg-slate-700 rounded-lg sm:p-0 sm:bg-transparent">
+                <span className="text-slate-600 dark:text-slate-400 block break-words">Avg. Match Quality:</span>
                 <p className="font-medium text-slate-900 dark:text-slate-100">
                   {impactRecommendations.length > 0 
                     ? (impactRecommendations.reduce((sum, rec) => sum + rec.matchScore, 0) / impactRecommendations.length).toFixed(0)
                     : 0}%
                 </p>
               </div>
-              <div>
-                <span className="text-slate-600 dark:text-slate-400">Avg. Coverage:</span>
+              <div className="p-3 bg-white dark:bg-slate-700 rounded-lg sm:p-0 sm:bg-transparent">
+                <span className="text-slate-600 dark:text-slate-400 block break-words">Avg. Coverage:</span>
                 <p className="font-medium text-slate-900 dark:text-slate-100">
                   {impactRecommendations.length > 0 
                     ? (impactRecommendations.reduce((sum, rec) => sum + rec.coverage, 0) / impactRecommendations.length).toFixed(1)
                     : 0}%
                 </p>
               </div>
-              <div>
-                <span className="text-slate-600 dark:text-slate-400">Top Impact Score:</span>
+              <div className="p-3 bg-white dark:bg-slate-700 rounded-lg sm:p-0 sm:bg-transparent">
+                <span className="text-slate-600 dark:text-slate-400 block break-words">Top Impact Score:</span>
                 <p className="font-medium text-slate-900 dark:text-slate-100">
                   {impactRecommendations.length > 0 ? impactRecommendations[0].impactScore.toFixed(1) : 0}
                 </p>
@@ -338,19 +341,21 @@ export default function PencilRecommendations({
           </div>
 
           {/* Impact Ranking Info */}
-          <div className="text-xs text-slate-500 dark:text-slate-500 space-y-1">
-            <p>
-              <strong>Impact Score:</strong> Calculated as Match Quality × Coverage Percentage. 
-              Higher scores indicate pencils with maximum artistic effect.
-            </p>
-            <p>
-              <strong>Match Quality:</strong> Delta-E 2000 based percentage (0-100%). 
-              Higher values mean closer perceptual color matching.
-            </p>
-            <p>
-              <strong>Coverage:</strong> Percentage of artwork dominated by this color. 
-              Higher coverage means more artistic importance.
-            </p>
+          <div className="p-4 sm:p-6 border border-slate-200 dark:border-slate-700 rounded-lg">
+            <div className="text-xs text-slate-500 dark:text-slate-500 space-y-3">
+              <p className="break-words">
+                <strong>Impact Score:</strong> Calculated as Match Quality × Coverage Percentage. 
+                Higher scores indicate pencils with maximum artistic effect.
+              </p>
+              <p className="break-words">
+                <strong>Match Quality:</strong> Delta-E 2000 based percentage (0-100%). 
+                Higher values mean closer perceptual color matching.
+              </p>
+              <p className="break-words">
+                <strong>Coverage:</strong> Percentage of artwork dominated by this color. 
+                Higher coverage means more artistic importance.
+              </p>
+            </div>
           </div>
         </CardContent>
       </Card>
