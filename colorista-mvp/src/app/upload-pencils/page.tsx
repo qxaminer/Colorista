@@ -105,7 +105,7 @@ export default function UploadPencils() {
                         <SelectItem key={brand.id} value={brand.id}>
                           <div className="flex flex-col">
                             <span className="font-medium">{brand.name}</span>
-                            <span className="text-sm text-slate-500">{brand.description}</span>
+                            <span className="text-sm text-slate-500 hidden sm:block">{brand.description}</span>
                           </div>
                         </SelectItem>
                       ))}
