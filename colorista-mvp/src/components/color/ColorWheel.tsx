@@ -35,11 +35,14 @@ export default function ColorWheel({
   const pencilsToUse = pencils === undefined ? MOCK_PENCIL_DATA : pencils;
   const containerRef = useRef<HTMLDivElement>(null);
   const p5InstanceRef = useRef<p5 | null>(null);
+  const selectedColorRef = useRef<ExtractedColor | null>(null);
   const [tooltip, setTooltip] = useState<Tooltip>({ visible: false, x: 0, y: 0, content: '' });
   const [selectedColor, setSelectedColor] = useState<ExtractedColor | null>(null);
 
   useEffect(() => {
     if (!containerRef.current) return;
+    
+    console.log('ColorWheel useEffect running, creating new p5 instance');
 
     const sketch = (p: p5) => {
       // Get parent container width dynamically for responsive sizing
@@ -153,8 +156,8 @@ export default function ColorWheel({
           p.square(pos.x, pos.y, size);
           
           // Label for closer pencils
-          if (selectedColor) {
-            const distance = calculateProximity(selectedColor.rgb, pencil.rgb);
+          if (selectedColorRef.current) {
+            const distance = calculateProximity(selectedColorRef.current.rgb, pencil.rgb);
             if (distance < 100) {
               p.fill(0);
               p.noStroke();
@@ -175,7 +178,7 @@ export default function ColorWheel({
           const size = baseSize + (color.percentage / 10) * 8; // Larger for more dominant colors
           
           // Glow effect for selected color
-          if (selectedColor === color) {
+          if (selectedColorRef.current === color) {
             p.fill(255, 255, 255, 100);
             p.noStroke();
             p.circle(pos.x, pos.y, size + 8);
@@ -200,10 +203,10 @@ export default function ColorWheel({
       }
 
       function drawProximityLines(p: p5) {
-        if (!selectedColor) return;
+        if (!selectedColorRef.current) return;
         
-        const selectedPos = positionOnWheel(selectedColor.rgb, centerX, centerY, wheelRadius);
-        const closestPencils = findClosestPencils(selectedColor.rgb, pencilsToUse, 3);
+        const selectedPos = positionOnWheel(selectedColorRef.current.rgb, centerX, centerY, wheelRadius);
+        const closestPencils = findClosestPencils(selectedColorRef.current.rgb, pencilsToUse, 3);
         
         closestPencils.forEach((pencil, index) => {
           const pencilPos = positionOnWheel(pencil.rgb, centerX, centerY, wheelRadius);
@@ -240,7 +243,9 @@ export default function ColorWheel({
           const distance = p.dist(p.mouseX, p.mouseY, pos.x, pos.y);
           
           if (distance < 15) {
-            setSelectedColor(selectedColor === color ? null : color);
+            const newSelection = selectedColorRef.current === color ? null : color;
+            selectedColorRef.current = newSelection;
+            setSelectedColor(newSelection);
           }
         });
       };
@@ -292,6 +297,21 @@ export default function ColorWheel({
       };
     };
 
+    // Clean up any existing p5 instance and DOM elements first
+    if (p5InstanceRef.current) {
+      console.log('Removing existing p5 instance');
+      p5InstanceRef.current.remove();
+      p5InstanceRef.current = null;
+    }
+    
+    // Also manually remove any leftover canvas elements in the container
+    if (containerRef.current) {
+      const existingCanvases = containerRef.current.querySelectorAll('canvas');
+      console.log(`Found ${existingCanvases.length} existing canvas elements, removing them`);
+      existingCanvases.forEach(canvas => canvas.remove());
+    }
+
+    console.log('Creating new p5 instance');
     p5InstanceRef.current = new p5(sketch);
 
     return () => {
@@ -300,7 +320,12 @@ export default function ColorWheel({
         p5InstanceRef.current = null;
       }
     };
-  }, [artworkColors, pencilsToUse, selectedColor]);
+  }, [artworkColors, pencilsToUse]);
+
+  // Keep ref in sync with state
+  useEffect(() => {
+    selectedColorRef.current = selectedColor;
+  }, [selectedColor]);
 
   const getRecommendations = () => {
     if (!selectedColor) return [];
