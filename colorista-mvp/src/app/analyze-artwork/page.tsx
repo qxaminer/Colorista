@@ -142,38 +142,12 @@ function AnalyzeArtworkContent() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-6">
-                <div className="w-full flex flex-col items-center gap-6 overflow-x-hidden">
-                  {/* First wheel - Artwork colors only */}
-                  <div className="w-full flex flex-col items-center">
-                    <h4 className="text-sm font-medium mb-2 text-slate-700 dark:text-slate-300">Artwork Colors</h4>
-                    <ColorWheel 
-                      artworkColors={extractedColors}
-                      pencils={[]}
-                      className="w-full"
-                    />
-                  </div>
-                  
-                  {/* Second wheel - User pencils only */}
-                  <div className="w-full flex flex-col items-center">
-                    <h4 className="text-sm font-medium mb-2 text-slate-700 dark:text-slate-300">Your {brandInfo?.shortName || 'Pencils'}</h4>
-                    <ColorWheel 
-                      artworkColors={[]}
-                      pencils={userPencils}
-                      className="w-full"
-                    />
-                  </div>
-                </div>
-                
-                {/* Legend */}
-                <div className="flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-4 text-sm text-slate-600 dark:text-slate-400">
-                  <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 bg-blue-500 rounded-full border-2 border-white"></div>
-                    <span>Artwork Colors</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <div className="w-4 h-4 bg-red-500 border-2 border-white"></div>
-                    <span>Your {brandInfo?.shortName || 'Pencils'}</span>
-                  </div>
+                <div className="w-full flex flex-col items-center gap-4 overflow-x-hidden">
+                  <ColorWheel 
+                    artworkColors={extractedColors}
+                    pencils={userPencils}
+                    className="w-full"
+                  />
                 </div>
               </CardContent>
             </Card>
